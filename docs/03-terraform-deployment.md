@@ -48,7 +48,7 @@ Bastion. Do not manually deploy another dedicated host in this Terraform VNet.
 | [main.tf](../main.tf) | Group, VNet, SQL subnet/NSG, VM, disks, attachments, SQL registration |
 | [network.tf](../network.tf) | Explicit outbound NAT and optional dedicated Basic Bastion |
 | [outputs.tf](../outputs.tf) | Group, VM, private IP, SQL resource ID |
-| [.terraform.lock.hcl](../.terraform.lock.hcl) | Exact provider version and checksums |
+| [.terraform.lock.hcl](../.terraform.lock.hcl) | Exact provider version; Windows x64, Linux x64 and macOS ARM64 checksums |
 | [.gitignore](../.gitignore) | Excludes local values, state, plans and credentials |
 
 The VM uses the SQL 2022 Developer Gen2 image with Trusted Launch. LUN 0 is
