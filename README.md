@@ -28,12 +28,10 @@ Lab 4 adds 20 minutes.
 
 ## Customer access and reuse
 
-This repository starts private. The owner can invite approved participants under
-**Settings > Collaborators** (or their organization's access-management process).
+This repository is public. Participants can read and clone it without an invitation.
 Each participant clones the repository and uses their **own** Azure sign-in,
 subscription, initials, passwords, and local Terraform state. Do not share the
 instructor's GitHub credentials or deployment files containing customer values.
-Change visibility only after the content is approved for wider distribution.
 
 ## Architecture
 
