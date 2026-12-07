@@ -13,9 +13,9 @@ blindly, remove state, expose SQL publicly, or disable organization controls.
 | Subscription cannot be determined | Set local `subscription_id`, run `az login`, select the intended subscription |
 | `AuthorizationFailed` | Check scope, tenant, policy, and role propagation; ask the administrator for the required permission |
 | Password rejected | Meet current Windows/SQL complexity requirements; do not include passwords in logs |
-| Extension/storage provisioning fails | VM must be running; verify attached LUNs, extension error, DNS and explicit outbound connectivity |
-| Updates/discovery fail on private VM | NAT association/public IP and required service endpoints; NSGs/firewalls can still block outbound |
-| Bastion not offered | Developer region availability; use approved dedicated Basic, not a public RDP rule |
+| Extension/storage provisioning fails | VM must be running; verify attached LUNs, extension error, DNS and required service connectivity. No outbound gateway is provisioned by this lab |
+| Updates/discovery fail on private VM | Check approved existing access to required service endpoints and effective NSG/firewall rules; skip optional connected exercises if access is unavailable |
+| Bastion not offered | Basic is the workshop default; check deployment status, supported region and permissions. Developer is an optional alternative, not a public RDP rule |
 | Bastion session fails | HTTPS/WebSocket path, RBAC, private 3389 NSGs, guest firewall/RDP service and Windows credentials |
 | SQL login fails through desktop | Windows login and SQL login are separate; test Windows authentication to `localhost` first |
 | Certificate trust failure | Use a trusted certificate in production; lab-only trust-server-certificate is described in Lab 1 |

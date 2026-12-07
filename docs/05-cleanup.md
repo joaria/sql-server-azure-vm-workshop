@@ -20,7 +20,7 @@ Never bypass locked immutability or organization retention policy.
 Open `rg-sqlvm-lab-<initials>` in the portal. Review its contents, then
 **Delete resource group**, enter the exact name, and confirm.
 
-This removes lab-owned NAT, Bastion/public IP, assessment workspace and shutdown
+This removes lab-owned Bastion/public IP, assessment workspace and shutdown
 schedule if they were created in that group. Check separately for anything
 created elsewhere; leave shared services alone.
 
@@ -57,7 +57,7 @@ terraform state list
 
 Expected: both `az group exists` calls return **false**, Terraform state list is
 empty, and any remaining owner-tagged resources are accounted for. Tags alone
-are not exhaustive: check vaults, public IPs, Bastion, NAT, workspaces, locks,
+are not exhaustive: check vaults, public IPs, Bastion, workspaces, locks,
 and any intentionally retained backups. Cost Management data can lag.
 
 Leave Azure-created shared `NetworkWatcherRG` resources alone.
@@ -79,8 +79,8 @@ working state until Azure resource cleanup is confirmed.
 | --- | --- | --- |
 | Image and size | VM wizard / Size | Image reference, `vm_size` |
 | Storage | SQL storage configuration | Managed disks, attachments, SQL storage configuration |
-| Private admin access | VM Connect / Bastion | Optional Bastion resources, or portal Developer |
-| Outbound connectivity | NAT Gateway association | NAT resources and subnet association |
+| Private admin access | Deploy Basic Bastion, then VM Connect / Bastion | Basic Bastion enabled by default |
+| Outbound connectivity | No outbound gateway added | No outbound gateway added; existing environment governs connectivity |
 | Patching | SQL Updates | `auto_patching`; migrate to Update Manager before retirement |
 | SQL license metadata | SQL license settings | `sql_license_type`; review replacement semantics |
 | SQL-aware backups | SQL in Azure VM / Recovery Services vault | Appendix B is portal-only, not provisioned here |

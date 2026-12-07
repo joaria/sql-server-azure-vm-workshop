@@ -23,7 +23,6 @@ flowchart LR
             SSMS["SSMS inside the VM"]
             SQL["Local SQL instance"]
         end
-        NAT["NAT Gateway<br/>Separate outbound path"]
     end
     Browser -->|"1. Sign in and authorize"| Identity
     Browser -->|"2. Encrypted HTTPS / TCP 443"| PIP
@@ -32,7 +31,6 @@ flowchart LR
     NSG -->|"5. Allowed RDP traffic"| Guest
     Guest -->|"6. Desktop session"| SSMS
     SSMS -->|"7. Local SQL connection"| SQL
-    Guest -->|"Outbound updates and service calls"| NAT
 ```
 
 There are **two authentication boundaries**:
@@ -51,7 +49,7 @@ workshop you run SSMS **inside** the browser-hosted Windows desktop.
 | Option | Suitable use | Important difference |
 | --- | --- | --- |
 | Developer | Low-cost lab where currently supported | Free shared service, limited features/concurrency; no dedicated AzureBastionSubnet/public IP |
-| Basic | Dedicated browser-based lab connectivity | Paid host; dedicated /26+ subnet and Standard static public IP |
+| Basic | **Workshop default** for dedicated browser-based connectivity | Paid host; dedicated /26+ subnet and Standard static public IP |
 | Standard | Native client/tunneling or other advanced requirements | Paid; not needed for this browser-based lab |
 | Premium | Features such as session recording or private-only deployment | Paid advanced design; not the workshop default |
 
@@ -61,23 +59,22 @@ Do not assume Developer appears in the dedicated **Deploy Bastion** wizard.
 
 ## Connect to the portal lab
 
-1. VM > **Connect**. If the Developer experience is available, choose it and
-   enter `azureadmin` and the Windows password.
-2. Otherwise choose **Bastion**, select dedicated **Basic**, and deploy in the
-   portal lab VNet/group.
+1. VM > **Connect > Bastion**.
+2. Select dedicated **Basic** and deploy in the portal lab VNet/group.
 3. If prompted for a subnet, create **exactly** `AzureBastionSubnet`,
    `10.10.2.0/26`. No workload NIC belongs in this subnet.
 4. Create a Standard static Bastion public IP in the lab group.
-5. After deployment, connect with the Windows administrator account.
+5. After deployment, connect as `azureadmin` with the Windows password.
 6. Expected: a Windows desktop in the browser while the VM NIC still has no public IP.
 
 ## Connect to the Terraform lab
 
-- For Developer, leave `enable_bastion = false`, then connect through the VM's
-  Developer portal experience.
-- For dedicated Basic, set `enable_bastion = true` locally and plan/apply.
+- Keep the default `enable_bastion = true` and plan/apply.
   Terraform creates the host, public IP, and `10.20.2.0/26` Bastion subnet.
   Use the existing host from **VM > Connect > Bastion**.
+- If you explicitly prefer Developer and it is available in your region,
+  set `enable_bastion = false` and use the VM's Developer portal experience.
+  That is an alternative, not the workshop default.
 - Do not deploy a second dedicated Bastion manually in the same VNet or copy
   the portal lab's Bastion subnet CIDR into this VNet without checking addressing.
 
@@ -99,7 +96,9 @@ Do not assume Developer appears in the dedicated **Deploy Bastion** wizard.
   [documented Bastion NSG rules](https://learn.microsoft.com/azure/bastion/bastion-nsg),
   including service/control-plane and internal communication rules. Allowing only
   inbound 443 is insufficient.
-- NAT on the SQL subnet supports guest outbound traffic. Bastion does not replace it.
+- The lab adds no NAT or other outbound gateway. Bastion carries the admin session,
+  not guest internet traffic. Downloads, updates, extension provisioning and
+  optional backups may need service access supplied by the existing environment.
 
 ## Cost and cleanup
 

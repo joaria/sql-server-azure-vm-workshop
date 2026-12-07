@@ -6,23 +6,22 @@
 **Time:** 25 minutes plus provisioning. **Goal:** understand the Azure resources
 behind a SQL Server installation. Portal labels may vary; use the settings below.
 
-## 1. Create the network and explicit outbound path
+## 1. Create the network
 
 1. In [Azure portal](https://portal.azure.com), open **Resource groups > Create**.
    Create `rg-sqlvm-lab-<initials>` in your approved region/subscription.
 2. Open **Virtual networks > Create**. Use that group and region; name the VNet
    `vnet-sqlvm-lab-<initials>`, with address space `10.10.0.0/16`.
 3. Create a subnet named `default`, range `10.10.0.0/24`.
-   Keep the subnet private (no implicit default outbound access).
-4. Open **NAT gateways > Create** in the same group/region. Name it
-   `nat-sqlvm-lab-<initials>` and choose Standard.
-5. Under outbound IP, create a Standard static public IP named
-   `pip-nat-sqlvm-lab-<initials>`. Associate the gateway to the VNet's `default`
-   subnet and create it.
 
-Expected: a VNet, subnet, NAT Gateway, and public IP. NAT supplies outbound
-connectivity for service endpoints and updates, not inbound access to the VM.
-On-premises this role is often provided by an edge firewall.
+Expected: a VNet and subnet. Do not create a NAT Gateway or other outbound gateway
+for this workshop. Keep the SQL VM without a public IP; dedicated Basic Bastion
+will provide private RDP access in step 5.
+
+The portal may default to a private subnet with no default outbound access.
+Bastion does not change guest egress. If an extension or optional connected
+exercise needs service access, use an instructor-approved existing path or skip
+that optional exercise; do not assume internet access is provided by this lab.
 
 ## 2. Start the SQL VM wizard
 
@@ -49,9 +48,9 @@ is present; a plain Windows image is not the same deployment.
 ### Networking
 
 - Select `vnet-sqlvm-lab-<initials>` and subnet `default`.
-- Public IP: **None**. The NAT public IP is not attached to the VM.
+- Public IP: **None**. Bastion will have its own public IP, not the VM.
 - NIC NSG: Basic, public inbound ports None; accelerated networking enabled.
-- Delete NIC with VM. Check the subnet still has the NAT Gateway association.
+- Delete NIC with VM.
 
 ### Management, monitoring, and advanced
 
@@ -110,15 +109,14 @@ new environments; do not schedule both. See the [references](appendix-d-referenc
 4. Open the resource group, optionally showing hidden resource types.
 
 Identify the VM, OS/data/log disks, NIC/private IP, NSG, VNet, SQL virtual machine
-management resource, shutdown schedule, NAT Gateway, and NAT public IP.
+management resource and shutdown schedule.
 The SQL management resource configures the instance through the SQL IaaS Agent
 extension; it is not another compute instance and is not your backup vault.
 
 ## 5. Connect through Bastion
 
-Follow [Appendix A](appendix-a-bastion.md). Use Developer from the VM's
-**Connect** experience where supported. Otherwise deploy dedicated **Basic**
-Bastion in this VNet, using `AzureBastionSubnet` = `10.10.2.0/26`.
+Follow [Appendix A](appendix-a-bastion.md). Deploy dedicated **Basic Bastion**
+in this VNet, using `AzureBastionSubnet` = `10.10.2.0/26`.
 Dedicated Bastion and its public IP must be in your lab group for easy cleanup.
 Avoid a preselected higher-cost SKU unless explicitly approved.
 
@@ -128,12 +126,14 @@ in the browser; it does not connect SSMS on your laptop directly to SQL.
 ## 6. Verify SQL and storage
 
 Inside the VM, open SSMS and connect to `localhost` with Windows authentication.
-If SSMS is absent, use `sqlcmd -S localhost -E`, or install SSMS from Microsoft.
+If SSMS is absent, use the image's `sqlcmd -S localhost -E`. Installing SSMS
+requires an approved installation source and may need outbound connectivity.
 If the image's certificate is not trusted, SSMS **Trust server certificate** or
 `sqlcmd -C` is a lab-only workaround; production needs a trusted TLS certificate.
 
-Open [01-verify.sql](../scripts/sql/01-verify.sql) from GitHub in the VM and run it
-in SSMS, or save it and run:
+Copy [01-verify.sql](../scripts/sql/01-verify.sql) from your workstation into the
+Bastion desktop using clipboard text transfer and run it in SSMS, or save the
+script inside the VM and run:
 
 ```powershell
 sqlcmd -S localhost -E -b -i .\01-verify.sql

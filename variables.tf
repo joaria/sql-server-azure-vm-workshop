@@ -51,9 +51,9 @@ variable "sql_password" {
 }
 
 variable "enable_bastion" {
-  description = "Deploy a paid dedicated Basic Bastion host. Otherwise use Bastion Developer through the portal where available."
+  description = "Deploy a paid dedicated Basic Bastion host (enabled by default). Disable only when using an alternative such as Bastion Developer."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "data_disk_size_gb" {

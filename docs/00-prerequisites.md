@@ -8,9 +8,9 @@
 - Contributor on the subscription is the simplest workshop permission model.
   Resource-group-only users need an administrator to pre-register providers and
   arrange both lab groups; the supplied Terraform creates its own group.
-- Azure policy must permit public IPs for NAT and, optionally, dedicated Bastion.
-  A VM public IP is not required. If policy requires a central firewall, have your
-  network team provide an approved outbound design instead of deploying this lab unchanged.
+- Azure policy must permit a public IP for dedicated Basic Bastion, which is
+  enabled by default. A VM public IP is not required. No NAT Gateway or other
+  explicit outbound gateway is provisioned by this workshop.
 - Portal/Bastion access also needs the permissions in
   [Appendix A](appendix-a-bastion.md). Optional backup and assessment exercises
   need their additional roles and administrator approval.
@@ -84,20 +84,26 @@ is a possible fallback after checking availability and quota. Do not select
 
 - Workstation to portal/Bastion: outbound HTTPS TCP 443.
 - Bastion to VM: private RDP TCP 3389; no internet-facing RDP rule.
-- VM to Azure services/updates: explicit outbound access, DNS, and approved
-  service endpoints. NAT is included in Terraform and configured in Lab 1.
-- With no dedicated Bastion, verify **Bastion Developer** is offered in your
-  chosen region. Otherwise budget for `enable_bastion = true` in Lab 3.
+- Dedicated **Basic Bastion** is the default in both deployment walkthroughs;
+  budget for its host and public IP. Terraform sets `enable_bastion = true`.
+- No guest outbound gateway is added. This does not block all outbound traffic:
+  actual connectivity depends on Azure subnet defaults and existing network policy.
+  VM extension provisioning, updates, downloads, and optional assessments/backups
+  may require approved service access. If that access is unavailable, skip optional
+  connected exercises; resolve provisioning failures with the instructor rather
+  than assuming that Bastion supplies egress.
+- As an alternative only, set `enable_bastion = false` if you intend to use
+  **Bastion Developer** and have verified its availability in your region.
 
 ## 5. Understand costs and cleanup
 
 Developer edition has no SQL license charge, but Windows VM compute, disks,
-NAT Gateway, public IPs, dedicated Bastion, backup, monitoring, and data transfer
+public IPs, dedicated Bastion, backup, monitoring, and data transfer
 can all be billed. Use the
 [Azure Pricing Calculator](https://azure.microsoft.com/pricing/calculator/)
 for your region; no fixed workshop price is assumed.
 
-- Deallocation stops compute billing, **not** disk, NAT, Bastion, or backup charges.
+- Deallocation stops compute billing, **not** disk, Bastion, or backup charges.
 - Dedicated Bastion bills even with no active sessions.
 - Stopping Windows from inside the guest can leave compute allocated and billed.
 - Auto-shutdown is useful but is not a substitute for resource deletion.

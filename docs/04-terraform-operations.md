@@ -101,7 +101,7 @@ resource "azurerm_dev_test_global_vm_shutdown_schedule" "lab" {
 
 Change UTC to the approved Windows time zone identifier if required. Plan/apply.
 Expected: VM **Auto-shutdown** shows 19:00 in the selected time zone. This does
-not stop billing for disks, NAT, Bastion, or retained backups.
+not stop billing for disks, Bastion, or retained backups.
 
 ## 6. Power operations and drift
 

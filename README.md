@@ -46,22 +46,19 @@ flowchart TB
     Entra["Azure portal and Microsoft Entra ID"]
     subgraph RG["Terraform resource group: rg-sqlvm-tf-INITIALS"]
         subgraph VNet["Virtual network: 10.20.0.0/16"]
-            Bastion["Optional dedicated Basic Bastion<br/>AzureBastionSubnet: 10.20.2.0/26"]
+            Bastion["Dedicated Basic Bastion - enabled by default<br/>AzureBastionSubnet: 10.20.2.0/26"]
             subgraph SQLSubnet["snet-sql: 10.20.1.0/24"]
                 NSG["Subnet NSG<br/>Default VNet allow rules"]
                 VM["SQL Server 2022 Developer<br/>Windows Server 2022<br/>Private NIC only"]
                 Temp["D: local temporary SSD<br/>tempdb only"]
             end
-            NAT["NAT Gateway<br/>Explicit outbound only"]
         end
         OS["C: Premium SSD<br/>OS and SQL binaries"]
         Data["F: Premium SSD 128 GiB<br/>LUN 0, ReadOnly cache"]
         Log["G: Premium SSD 64 GiB<br/>LUN 1, no cache"]
         SQLResource["SQL virtual machine resource<br/>SQL IaaS Agent extension"]
         BastionIP["Standard static public IP<br/>Bastion endpoint only"]
-        NATIP["Standard static public IP<br/>Outbound SNAT only"]
     end
-    Endpoints["Azure services, updates<br/>and approved public endpoints"]
     User -->|"Sign in, authorize"| Entra
     User -->|"HTTPS 443"| BastionIP
     BastionIP -->|"Browser session"| Bastion
@@ -72,16 +69,20 @@ flowchart TB
     VM --- Log
     VM --- Temp
     SQLResource -.->|"Configure SQL and storage"| VM
-    VM -->|"Outbound traffic"| NAT
-    NAT -->|"Source NAT"| NATIP
-    NATIP -->|"Public service endpoints"| Endpoints
 ```
 
-With `enable_bastion = false`, use the shared **Bastion Developer** service
-through the portal where supported; it does not deploy the dedicated Bastion
-subnet/host/public IP shown above. If unavailable, enable the paid Basic option.
-Neither option requires a public IP on the SQL VM. Bastion is **not** an outbound
-gateway or a SQL database proxy.
+Dedicated **Basic Bastion is enabled by default** (`enable_bastion = true`) and
+is billed while it exists. The SQL VM has no public IP. To use the shared
+**Bastion Developer** alternative where supported, explicitly set
+`enable_bastion = false` and connect through the portal.
+
+The workshop provisions **no NAT Gateway or other explicit outbound gateway**.
+The SQL subnet's outbound setting is left unspecified, as in the original
+Terraform; this is not an outbound-deny policy or a guarantee of internet access.
+Bastion is **not** an outbound gateway or a SQL database proxy. VM extensions,
+updates, downloads, assessments, and the optional backup exercise may require
+service connectivity supplied by the environment. The backup appendix describes
+those requirements separately; no outbound infrastructure is added by this lab.
 
 ## Appendixes
 
@@ -112,8 +113,8 @@ retained. Reusability corrections:
 
 - Premium SSD **v1** (`Premium_LRS`) is used consistently: Premium SSD v2 has
   different performance settings and does not support host caching.
-- Explicit outbound NAT is added for private-subnet deployments. It is billed.
-- Dedicated Basic Bastion is optional; there is no direct internet RDP option.
+- No explicit outbound gateway is provisioned for this workshop.
+- Dedicated Basic Bastion is enabled by default; there is no direct internet RDP option.
 - Unused direct-RDP input variables were removed.
 - Lab 4 is supplied as a full exercise, and its time is counted.
 - Local variables, secrets, state, plans, and the original Git history are excluded.

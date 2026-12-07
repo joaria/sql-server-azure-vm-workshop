@@ -31,13 +31,14 @@ subscription_id = "<your-subscription-id>"
 location        = "westus2"
 initials        = "jd"
 vm_size         = "Standard_E4bds_v5"
-enable_bastion  = false
+enable_bastion  = true
 ```
 
 Use your unique initials and approved region. The file is deliberately ignored.
-`enable_bastion = false` assumes you will use Bastion Developer via the portal,
-where available. If unavailable, set `true` to deploy paid dedicated Basic
-Bastion. Do not manually deploy another dedicated host in this Terraform VNet.
+`enable_bastion = true` is the default and deploys paid dedicated Basic Bastion.
+Do not manually deploy another dedicated host in this Terraform VNet.
+Only set it to `false` if you deliberately choose an alternative such as Bastion
+Developer and have confirmed its availability.
 
 ## 2. Read the configuration
 
@@ -46,7 +47,7 @@ Bastion. Do not manually deploy another dedicated host in this Terraform VNet.
 | [providers.tf](../providers.tf) | Terraform minimum, AzureRM 4.x, subscription, manual provider registration |
 | [variables.tf](../variables.tf) | Inputs, defaults, sensitive passwords, initials validation |
 | [main.tf](../main.tf) | Group, VNet, SQL subnet/NSG, VM, disks, attachments, SQL registration |
-| [network.tf](../network.tf) | Explicit outbound NAT and optional dedicated Basic Bastion |
+| [network.tf](../network.tf) | Dedicated Basic Bastion, its subnet and public IP; enabled by default |
 | [outputs.tf](../outputs.tf) | Group, VM, private IP, SQL resource ID |
 | [.terraform.lock.hcl](../.terraform.lock.hcl) | Exact provider version; Windows x64, Linux x64 and macOS ARM64 checksums |
 | [.gitignore](../.gitignore) | Excludes local values, state, plans and credentials |
@@ -54,7 +55,10 @@ Bastion. Do not manually deploy another dedicated host in this Terraform VNet.
 The VM uses the SQL 2022 Developer Gen2 image with Trusted Launch. LUN 0 is
 128 GiB Premium SSD data with ReadOnly cache; LUN 1 is 64 GiB log with no cache.
 The SQL IaaS Agent configures `F:\SQLData`, `G:\SQLLog`, and `D:\TempDb`.
-Dependencies ensure disks and outbound connectivity exist before they are needed.
+Dependencies ensure disks are attached before SQL storage configuration and the
+subnet NSG is associated before VM creation. No NAT or explicit outbound gateway
+is created. The subnet's outbound setting is left unspecified, as in the original
+Terraform; service access is environment-dependent, not guaranteed or denied here.
 
 Unlike the portal lab, this tested Terraform baseline does **not** explicitly
 set MAXDOP, max server memory, initial tempdb sizes, managed identity or a shutdown
@@ -100,12 +104,19 @@ and validation says the configuration is valid. Review the saved plan:
 - Only your new lab resources and expected names/region.
 - No replacement/deletion of existing customer resources.
 - VM NIC has **no public IP**.
-- NAT and its public IP are present, including their costs.
-- Dedicated Bastion resources exist only if you enabled them.
+- Dedicated Basic Bastion, its subnet and public IP are present by default,
+  including their costs.
+- No NAT Gateway, NAT public IP or outbound gateway associations.
 
-The original SQL baseline contains 12 resources; outbound NAT adds four.
-Optional dedicated Bastion adds three. Counts change if you add Lab 4 exercises;
-review resource identities and actions, not just totals.
+The original SQL baseline contains 12 resources; dedicated Bastion adds three,
+for **15 resources by default**. Explicitly disabling Bastion returns to 12.
+Counts change if you add Lab 4 exercises; review resource identities and actions,
+not just totals.
+
+If you already applied the earlier repository version, an existing local
+`enable_bastion = false` overrides the new default: change it to `true`. A plan
+against that older deployment also proposes removing the four NAT-related
+resources. Review the impact on any service connectivity before applying.
 
 Only after reviewing:
 

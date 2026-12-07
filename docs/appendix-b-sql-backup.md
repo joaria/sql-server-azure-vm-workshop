@@ -7,6 +7,11 @@ backup, log coverage, and restore. Backup resources are **not deployed by the
 root Terraform configuration**. Use the portal-built VM to avoid adding unmanaged
 protection dependencies to Terraform cleanup.
 
+This appendix is an optional connected exercise: the core lab adds no outbound
+gateway. Before running it, arrange approved connectivity to the required backup,
+storage and identity endpoints. If unavailable, use this appendix for architecture
+discussion only; Bastion does not supply backup connectivity.
+
 > A successful backup job is not a restore test. Finish by restoring to a new
 > database name and checking the recovered data. Use synthetic data only.
 
@@ -41,7 +46,7 @@ flowchart TB
         Plugin["AzureBackupWindowsWorkload<br/>Coordinator and SQL plugin"]
         Temp["D: tempdb<br/>Excluded from SQL backup"]
     end
-    Egress["Approved outbound HTTPS / TCP 443<br/>NAT Gateway in this lab"]
+    Egress["Required service connectivity / TCP 443<br/>Supplied separately by the environment"]
     subgraph Vault["Recovery Services vault - same region"]
         Store["Azure Backup managed backup storage<br/>Encryption and configured redundancy"]
         Points["Recovery points<br/>Full, differential and transaction log backups"]
@@ -114,8 +119,9 @@ flowchart LR
 4. Confirm required outbound DNS/HTTPS to Azure Backup, Storage and identity
    endpoints using the
    [network prerequisites](https://learn.microsoft.com/azure/backup/backup-sql-server-database-azure-vms#establish-network-connectivity).
-   NAT enables egress but does not override NSG, proxy or firewall denies.
-   Do not add a public IP or public SQL port to solve discovery.
+   This connectivity is not provisioned by the core lab. Confirm an approved path
+   and effective NSG, proxy and firewall rules, or skip the hands-on backup exercise.
+   Do not add a VM public IP or public SQL port to solve discovery.
 5. Disable competing SQL backup schedules **on this disposable lab instance
    only**. Never stop customer production backup jobs for a workshop.
 6. Understand soft delete, immutability, locks and multi-user authorization.

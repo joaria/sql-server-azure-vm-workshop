@@ -1,32 +1,3 @@
-resource "azurerm_public_ip" "nat" {
-  name                = "pip-nat-sqltf-${local.suffix}"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
-  allocation_method   = "Static"
-  sku                 = "Standard"
-  tags                = local.tags
-}
-
-resource "azurerm_nat_gateway" "lab" {
-  name                = "nat-sqltf-${local.suffix}"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
-  sku_name            = "Standard"
-  tags                = local.tags
-}
-
-resource "azurerm_nat_gateway_public_ip_association" "lab" {
-  nat_gateway_id       = azurerm_nat_gateway.lab.id
-  public_ip_address_id = azurerm_public_ip.nat.id
-}
-
-resource "azurerm_subnet_nat_gateway_association" "sql" {
-  subnet_id      = azurerm_subnet.sql.id
-  nat_gateway_id = azurerm_nat_gateway.lab.id
-
-  depends_on = [azurerm_nat_gateway_public_ip_association.lab]
-}
-
 resource "azurerm_subnet" "bastion" {
   count                = var.enable_bastion ? 1 : 0
   name                 = "AzureBastionSubnet"

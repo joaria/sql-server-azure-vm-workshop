@@ -3,5 +3,5 @@ location        = "westus2"
 initials        = "jd"
 vm_size         = "Standard_E4bds_v5"
 
-# Basic Bastion is billed while it exists. See Appendix A before enabling.
-enable_bastion = false
+# Basic Bastion is enabled by default and billed while it exists. See Appendix A.
+enable_bastion = true
