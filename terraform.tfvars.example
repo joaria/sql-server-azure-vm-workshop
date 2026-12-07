@@ -1,0 +1,7 @@
+subscription_id = "<your-subscription-id>"
+location        = "westus2"
+initials        = "jd"
+vm_size         = "Standard_E4bds_v5"
+
+# Basic Bastion is billed while it exists. See Appendix A before enabling.
+enable_bastion = false
