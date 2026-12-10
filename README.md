@@ -20,11 +20,12 @@ DBAs and engineers who want practical Azure infrastructure experience.
 | [Lab 2: operate in the portal](docs/02-portal-operations.md) | 20 min | Storage, patching, licensing, resizing, assessment, metrics |
 | [Lab 3: deploy with Terraform](docs/03-terraform-deployment.md) | 30 min | Repeatable deployment, plan, state, verification |
 | [Lab 4: operate with Terraform](docs/04-terraform-operations.md) | 20 min | Changes, drift, tags, power, shutdown schedule |
+| [Lab 5: troubleshoot SQL VMs](docs/06-troubleshooting-lab.md) | 30 min | Connectivity, network rules, metrics, and VM recovery tools |
 | [Cleanup](docs/05-cleanup.md) | 5 min + deletion time | Remove both environments |
 
-Core workshop: **100 minutes**, excluding provisioning waits, prerequisites,
+Core workshop: **130 minutes**, excluding provisioning waits, prerequisites,
 and optional appendix exercises. Labs 1-3 plus cleanup form an 80-minute session;
-Lab 4 adds 20 minutes.
+Labs 4 and 5 add 20 and 30 minutes, respectively.
 
 ## Customer access and reuse
 
