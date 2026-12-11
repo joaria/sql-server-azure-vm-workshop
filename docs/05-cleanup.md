@@ -1,6 +1,6 @@
 # Cleanup - complete even if a lab failed
 
-[Previous: Lab 4](04-terraform-operations.md) | [Workshop home](../README.md)
+[Previous: Lab 5](06-troubleshooting-lab.md) | [Workshop home](../README.md)
 
 **Destructive:** this permanently removes your lab VMs and disks. Confirm the
 subscription, exact group names, ownership, and contents before each deletion.
