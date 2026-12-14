@@ -1,7 +1,7 @@
 # Lab 4 - Manage the SQL VM with Terraform
 
 [Previous: Lab 3](03-terraform-deployment.md) | [Home](../README.md) |
-[Next: cleanup](05-cleanup.md)
+[Next: Lab 5](06-troubleshooting-lab.md)
 
 **Time:** 20 minutes plus operations. Work only in your Terraform environment.
 Keep the Lab 3 password environment variables available.
@@ -133,5 +133,5 @@ terraform plan
 
 Expected: known resource addresses, non-secret outputs, final **No changes**.
 State inspection commands that dump attributes can expose secrets; do not share
-their output. Continue to the optional [backup appendix](appendix-b-sql-backup.md)
-or [cleanup](05-cleanup.md).
+their output. Continue to [Lab 5](06-troubleshooting-lab.md), then the optional
+[backup appendix](appendix-b-sql-backup.md) or [cleanup](05-cleanup.md).
